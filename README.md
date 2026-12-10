@@ -1,63 +1,91 @@
-# Emailchef per Magento 2
+# Emailchef for Magento 2
 
-Il modulo collega un sito Magento Open Source a una lista Emailchef tramite Consumer Key e Consumer Secret. Sincronizza clienti, ordini, iscrizioni alla newsletter e carrelli abbandonati. Puoi scegliere una lista diversa per ogni website Magento.
+Connect a Magento Open Source website to an Emailchef mailing list using a **Consumer Key** and **Consumer Secret**. Synchronize customers, orders, newsletter subscriptions and abandoned carts. Each Magento website can use its own mailing list.
 
-| Magento Open Source verificato | PHP usato nei test Docker |
+[Download the illustrated installation guide (PDF)](docs/installation-guide.pdf) · [Download the installable ZIP](https://github.com/dueclic/emailchef-for-magento2/releases/latest/download/plugin-magento2-emailchef.zip) · [Magento 1 module](https://github.com/dueclic/emailchef-for-magento)
+
+## Installation
+
+The following Magento Open Source and PHP combinations have been tested in Docker. Check [Adobe's system requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements) for the other services required by your Magento version.
+
+| Magento Open Source | PHP |
 | --- | --- |
 | 2.4.7-p10 | 8.2 |
 | 2.4.8-p5 | 8.4 |
 | 2.4.9 | 8.5 |
 
-Per Magento 1.9 usa il [modulo per Magento 1](https://github.com/dueclic/emailchef-for-magento). Per ciascuna versione di Magento 2 valgono i [requisiti di sistema di Adobe](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements).
+Run the commands below as the Magento filesystem owner from the directory containing `bin/magento`. Choose one installation method per store.
 
-## Installazione con Composer
+### Install with Composer
 
-Esegui i comandi come utente proprietario dei file, dalla directory che contiene `bin/magento`:
+Register the public GitHub repository and install the package.
 
 ```sh
 composer config repositories.emailchef vcs https://github.com/dueclic/emailchef-for-magento2
-composer require dueclic/module-emailchef:^1.0
+composer require 'dueclic/module-emailchef:^1.0'
 ```
 
-## Installazione con ZIP
+### Install from the release ZIP
 
-In alternativa, scarica [plugin-magento2-emailchef.zip](https://github.com/dueclic/emailchef-for-magento2/releases/latest/download/plugin-magento2-emailchef.zip) ed estrailo dalla directory principale di Magento. La release contiene anche il checksum SHA-256.
+Download [plugin-magento2-emailchef.zip](https://github.com/dueclic/emailchef-for-magento2/releases/latest/download/plugin-magento2-emailchef.zip) and its [SHA-256 checksum](https://github.com/dueclic/emailchef-for-magento2/releases/latest/download/plugin-magento2-emailchef.zip.sha256) into the same directory. To verify the download on Linux, run `sha256sum -c plugin-magento2-emailchef.zip.sha256` in that directory. From the Magento root, extract the package and check the module path.
 
 ```sh
-unzip -o /percorso/plugin-magento2-emailchef.zip
+unzip -o /path/to/plugin-magento2-emailchef.zip
+test -f app/code/Dueclic/Emailchef/registration.php
 ```
 
-Al termine deve esistere `app/code/Dueclic/Emailchef/registration.php`. Scegli un solo metodo di installazione per ogni negozio.
+### Enable the module and verify installation
 
-## Attivazione
-
-Dopo l’installazione con Composer o ZIP:
+Run these commands after installing with Composer or ZIP.
 
 ```sh
 bin/magento module:enable Dueclic_Emailchef
 bin/magento setup:upgrade
+```
+
+In production mode, compile dependency injection and deploy static content for your store's locales. This example deploys US English.
+
+```sh
+bin/magento setup:di:compile
+bin/magento setup:static-content:deploy en_US
+```
+
+Clean the cache and confirm that Magento reports the module as enabled.
+
+```sh
 bin/magento cache:clean
 bin/magento module:status Dueclic_Emailchef
 ```
 
-In modalità produzione esegui anche `bin/magento setup:di:compile` e il normale deploy dei contenuti statici per le lingue del negozio, ad esempio `bin/magento setup:static-content:deploy it_IT en_US`. Il cron Magento deve essere in esecuzione. Se manca nella crontab del proprietario dei file, installalo con `bin/magento cron:install`.
+Magento cron processes imports and queued changes. If the filesystem owner has no Magento entry in `crontab -l`, install it with `bin/magento cron:install`. For deployments with an external scheduler, make sure it runs Magento cron.
 
-## Configurazione e primo import
+## Connect to Emailchef
 
-1. Genera una coppia di chiavi nelle [impostazioni API di Emailchef](https://app.emailchef.com/build/#/settings/apikeys). In **Stores → Configuration → Customers → Emailchef** scegli lo scope, inserisci **Consumer key** e **Consumer secret** e salva. Magento cifra entrambe le credenziali.
-2. Apri **Marketing → Emailchef**, scegli il website e premi **Test connection and show mailing lists**. Seleziona una lista e premi **Use this list**, oppure creane una tramite **Create list**.
-3. Abilita la sincronizzazione nella configurazione Emailchef. Imposta il ritardo carrelli (da 1 a 24 ore) e i clienti per lotto (da 1 a 200, predefinito 50). Per gli account che richiedono il doppio opt-in abilita **Customers → Newsletter → Subscription Options → Need to Confirm** in tutte le viste del website.
-4. In **Marketing → Emailchef** premi **Check list fields** e **Start or resume initial import**. Il cron crea i campi mancanti e aggiorna la posizione dopo ogni lotto accettato. Il primo import comprende i clienti registrati e gli iscritti alla newsletter senza account. In caso di errore, correggi la configurazione e usa lo stesso pulsante per riprendere.
+1. Generate a **Consumer Key** and **Consumer Secret** in the [Emailchef API key settings](https://app.emailchef.com/build/#/settings/apikeys).
+2. In Magento Admin, open **Stores → Configuration → Customers → Emailchef**. Choose **Default Config** for shared settings or select a specific website. At website scope, clear **Use Default** for each value you want to override.
+3. Enter both credentials and click **Save Config**. Magento encrypts both values. Under **Marketing → Emailchef**, choose the website and click **Test connection and show mailing lists**. A successful test shows the account's opt-in policy and any available lists.
+4. Select a mailing list and click **Use this list**. To create one, enter a **New list name**, click **Create list**, then select it and click **Use this list**.
+5. Return to the Emailchef configuration for that website. Set **Enable synchronization** to **Yes**. Set **Abandoned cart delay (hours)** to 1–24 (default 24) and **Customers per initial import batch** to 1–200 (default 50). Click **Save Config**.
+6. If the connection test reports that double opt-in is required, set **Stores → Configuration → Customers → Newsletter → Subscription Options → Need to Confirm** to **Yes** for every store view of that website.
 
-## Dati sincronizzati
+![Magento 2 configuration showing the scope selector, credentials, mailing list ID, cart delay and import batch size.](docs/screenshots/configuration.png)
 
-- Gli eventi Magento accodano le modifiche a clienti, indirizzi di fatturazione, ordini, spedizioni e iscrizioni. Le richieste verso Emailchef vengono eseguite dal cron. Il contatto include il consenso del website, gli importi degli ordini e i prodotti acquistati.
-- Il checkout standard offre una casella facoltativa per iscriversi alla newsletter, inizialmente deselezionata. Alla conclusione dell’ordine Magento gestisce la sottoscrizione e l’eventuale email di conferma.
-- Per i carrelli con un indirizzo email salvato nella quote, il modulo invia prezzo unitario, nome, descrizione in testo semplice, URL e immagine del prodotto più costoso. Lo svuotamento o l’acquisto azzerano i campi del carrello.
-- **Marketing → Emailchef** mostra lo stato dell’import e lo storico degli invii carrello, filtrabile per esito e conservato per 30 giorni. Gli errori di consegna vengono ritentati dopo 15 minuti. L’esito *accepted* indica l’accettazione dell’import da parte di Emailchef.
+## Start and verify the first import
 
-## Verifica e release
+1. Open **Marketing → Emailchef** and choose the website. Click **Check list fields** to prepare the destination list.
+2. Click **Start or resume initial import**. Magento cron sends registered customers and guest newsletter subscribers. Refresh the dashboard to see **Import status** and **Accepted records**. The state changes to **complete** after the last batch. If a batch fails, correct the reported problem and click the same button to resume from the last accepted batch.
+3. In **Abandoned cart history**, use **Accepted**, **Failed** or **Cleared** to filter deliveries. The dashboard keeps 30 days of history. An **accepted** entry means Emailchef accepted the import request. Failed deliveries are retried after 15 minutes.
 
-Su una installazione Magento di prova vuota, con il modulo attivo, esegui `php tests/magento2-smoke.php /percorso/magento` da un checkout del repository. Il test crea clienti, prodotti e un ordine e simula le risposte HTTP di Emailchef.
+![Magento 2 Marketing dashboard showing list selection, a completed initial import and filtered cart history controls.](docs/screenshots/synchronization.png)
 
-`scripts/package.sh` crea lo ZIP installabile in `dist/`. GitHub Actions verifica il contenuto e la sintassi PHP. L’invio di un tag numerico, ad esempio `1.0.0`, pubblica ZIP e checksum nella [sezione Releases](https://github.com/dueclic/emailchef-for-magento2/releases) e rende quella versione disponibile via Composer dal repository VCS.
+## What gets synchronized
+
+- Customer, billing address, order, shipment and newsletter changes are queued for cron. Each contact includes the website's newsletter consent, order amounts and purchased products.
+- The standard checkout offers an optional, initially unchecked newsletter subscription. Magento handles subscription and any required confirmation email when the order is placed.
+- For carts with a saved email address, Emailchef receives the unit price, name, plain-text description, URL and image of the most expensive item. Emptying the cart or completing the purchase clears its cart fields.
+
+## Testing and releases
+
+On an empty Magento test installation with the module enabled, run `php tests/magento2-smoke.php /path/to/magento` from a repository checkout. The smoke test creates customers, products and an order, and uses simulated Emailchef HTTP responses.
+
+Run `scripts/package.sh` to build the installable ZIP in `dist/`. GitHub Actions checks the archive layout and PHP syntax. Pushing a numeric tag such as `1.0.0` publishes the ZIP and its checksum on the [releases page](https://github.com/dueclic/emailchef-for-magento2/releases) and makes that version available to Composer through the Git repository.
