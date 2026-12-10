@@ -1,0 +1,54 @@
+name: Build and release
+on:
+  push:
+    branches: [main]
+    tags: ['[0-9]*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify the installable ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          scripts/package.sh
+          unzip -q dist/plugin-magento2-emailchef.zip -d "$RUNNER_TEMP/package"
+          test -f "$RUNNER_TEMP/package/app/code/Dueclic/Emailchef/registration.php"
+          find "$RUNNER_TEMP/package" -type f \( -name '*.php' -o -name '*.phtml' \) -print0 | xargs -0 -n1 php -l >/dev/null
+          (cd dist && sha256sum plugin-magento2-emailchef.zip > plugin-magento2-emailchef.zip.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installable-package
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installable-package
+          path: dist
+      - name: Publish the tagged package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Emailchef for Magento 2 · $GITHUB_REF_NAME" --generate-notes
+          fi

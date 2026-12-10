@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="sales_quote_payment_import_data_before"><observer name="emailchef_payment_consent" instance="Dueclic\Emailchef\Observer\PaymentConsent"/></event>
+    <event name="sales_model_service_quote_submit_success"><observer name="emailchef_checkout_subscription" instance="Dueclic\Emailchef\Observer\CheckoutSubscription"/></event>
+    <event name="customer_address_save_commit_after"><observer name="emailchef_address" instance="Dueclic\Emailchef\Observer\QueueChange"/></event>
+    <event name="sales_order_shipment_save_commit_after"><observer name="emailchef_shipment" instance="Dueclic\Emailchef\Observer\QueueChange"/></event>
+    <event name="sales_quote_delete_commit_after"><observer name="emailchef_removed_quote" instance="Dueclic\Emailchef\Observer\QueueChange"/></event>
+    <event name="newsletter_subscriber_delete_commit_after"><observer name="emailchef_removed_subscriber" instance="Dueclic\Emailchef\Observer\QueueChange"/></event>
+    <event name="customer_save_commit_after"><observer name="emailchef_customer" instance="Dueclic\Emailchef\Observer\QueueChange"/></event>
+    <event name="sales_order_save_commit_after"><observer name="emailchef_order" instance="Dueclic\Emailchef\Observer\QueueChange"/></event>
+    <event name="newsletter_subscriber_save_commit_after"><observer name="emailchef_subscriber" instance="Dueclic\Emailchef\Observer\QueueChange"/></event>
+    <event name="sales_quote_save_commit_after"><observer name="emailchef_quote" instance="Dueclic\Emailchef\Observer\QueueChange"/></event>
+</config>

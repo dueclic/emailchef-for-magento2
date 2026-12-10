@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu><add id="Dueclic_Emailchef::manage" title="Emailchef" module="Dueclic_Emailchef" sortOrder="90" parent="Magento_Backend::marketing" action="emailchef/sync/index" resource="Dueclic_Emailchef::manage"/></menu>
+</config>

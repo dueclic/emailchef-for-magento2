@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <emailchef>
+            <general>
+                <enabled>0</enabled>
+                <consumer_key backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+                <consumer_secret backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+                <cart_hours>24</cart_hours>
+                <batch_size>50</batch_size>
+            </general>
+        </emailchef>
+    </default>
+</config>

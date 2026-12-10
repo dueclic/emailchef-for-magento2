@@ -1,0 +1,67 @@
+{
+    "quote": {
+        "column": {
+            "emailchef_subscribe": true
+        }
+    },
+    "dueclic_emailchef_sync": {
+        "column": {
+            "website_id": true,
+            "list_id": true,
+            "prepared": true,
+            "setup_key": true,
+            "check_after": true,
+            "require_confirmation": true,
+            "status": true,
+            "phase": true,
+            "cursor_id": true,
+            "accepted": true,
+            "setup_error": true,
+            "last_error": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "dueclic_emailchef_queue": {
+        "column": {
+            "id": true,
+            "website_id": true,
+            "list_id": true,
+            "kind": true,
+            "email": true,
+            "quote_id": true,
+            "clear_cart": true,
+            "revision": true,
+            "available_at": true
+        },
+        "index": {
+            "DUECLIC_EMAILCHEF_QUEUE_WEBSITE_ID_LIST_ID_AVAILABLE_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "DUECLIC_EMAILCHEF_QUEUE_WEBSITE_ID_LIST_ID_KIND_EMAIL": true
+        }
+    },
+    "dueclic_emailchef_cart_history": {
+        "column": {
+            "id": true,
+            "website_id": true,
+            "list_id": true,
+            "quote_id": true,
+            "email": true,
+            "product": true,
+            "payload": true,
+            "result": true,
+            "message": true,
+            "created_at": true
+        },
+        "index": {
+            "DUECLIC_EMAILCHEF_CART_HISTORY_WEBSITE_ID_ID": true,
+            "DUECLIC_EMAILCHEF_CART_HISTORY_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="quote" resource="checkout" engine="innodb">
+        <column xsi:type="smallint" name="emailchef_subscribe" unsigned="true" nullable="false" default="0" comment="Subscribe to newsletter after checkout"/>
+    </table>
+    <table name="dueclic_emailchef_sync" resource="default" engine="innodb" comment="Emailchef website and list synchronization">
+        <column xsi:type="int" name="website_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="list_id" unsigned="true" nullable="false"/>
+        <column xsi:type="smallint" name="prepared" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="varchar" name="setup_key" length="64" nullable="true"/>
+        <column xsi:type="datetime" name="check_after" nullable="true"/>
+        <column xsi:type="smallint" name="require_confirmation" unsigned="true" nullable="false" default="1"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" default="idle"/>
+        <column xsi:type="varchar" name="phase" length="16" nullable="false" default="customers"/>
+        <column xsi:type="int" name="cursor_id" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="int" name="accepted" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="varchar" name="setup_error" length="255" nullable="true"/>
+        <column xsi:type="varchar" name="last_error" length="255" nullable="true"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="website_id"/><column name="list_id"/></constraint>
+    </table>
+    <table name="dueclic_emailchef_queue" resource="default" engine="innodb" comment="Emailchef pending changes">
+        <column xsi:type="int" name="id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="int" name="website_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="list_id" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="kind" length="10" nullable="false"/>
+        <column xsi:type="varchar" name="email" length="255" nullable="false"/>
+        <column xsi:type="int" name="quote_id" unsigned="true" nullable="true"/>
+        <column xsi:type="smallint" name="clear_cart" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="varchar" name="revision" length="32" nullable="false"/>
+        <column xsi:type="datetime" name="available_at" nullable="true"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <constraint xsi:type="unique" referenceId="DUECLIC_EMAILCHEF_QUEUE_DEST_KIND_EMAIL"><column name="website_id"/><column name="list_id"/><column name="kind"/><column name="email"/></constraint>
+        <index referenceId="DUECLIC_EMAILCHEF_QUEUE_DUE"><column name="website_id"/><column name="list_id"/><column name="available_at"/></index>
+    </table>
+    <table name="dueclic_emailchef_cart_history" resource="default" engine="innodb" comment="Emailchef cart delivery history">
+        <column xsi:type="int" name="id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="int" name="website_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="list_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="quote_id" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="email" length="255" nullable="false"/>
+        <column xsi:type="varchar" name="product" length="255" nullable="true"/>
+        <column xsi:type="text" name="payload" nullable="true"/>
+        <column xsi:type="varchar" name="result" length="16" nullable="false"/>
+        <column xsi:type="varchar" name="message" length="255" nullable="true"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <index referenceId="DUECLIC_EMAILCHEF_HISTORY_WEBSITE_ID"><column name="website_id"/><column name="id"/></index>
+        <index referenceId="DUECLIC_EMAILCHEF_HISTORY_CREATED_AT"><column name="created_at"/></index>
+    </table>
+</schema>
