@@ -1,0 +1,30 @@
+<?php
+/** @var \Dueclic\Emailchef\Block\Adminhtml\Dashboard $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<h2 id="ec-panel-title"><?= $escaper->escapeHtml(__('Initial synchronization')) ?></h2>
+<p class="ec-intro"><?= $escaper->escapeHtml(__('Import existing customers and newsletter subscribers in batches using Magento cron.')) ?></p>
+<?php if (!$block->selectedListId()): ?>
+    <a class="ec-button" href="<?= $escaper->escapeUrl($block->panelUrl('list')) ?>"><?= $escaper->escapeHtml(__('Choose a mailing list')) ?></a>
+<?php elseif (!$block->listId() || !$block->hasCredentials()): ?>
+    <p><?= $escaper->escapeHtml(__('Save both API keys and enable synchronization for this website before starting the import.')) ?></p>
+    <a class="ec-button" href="<?= $escaper->escapeUrl($block->settingsUrl()) ?>"><?= $escaper->escapeHtml(__('Website settings')) ?></a>
+<?php else: ?>
+    <?php $state = $block->syncState(); $status = $state['status'] ?? 'idle'; ?>
+    <dl class="ec-metrics">
+        <div><dt><?= $escaper->escapeHtml(__('Import status')) ?></dt><dd><span class="ec-status" data-state="<?= $escaper->escapeHtmlAttr($status) ?>"><?= $escaper->escapeHtml(__(ucfirst($status))) ?></span></dd></div>
+        <div><dt><?= $escaper->escapeHtml(__('Accepted records')) ?></dt><dd><?= (int)($state['accepted'] ?? 0) ?></dd></div>
+    </dl>
+    <?php foreach (['setup_error', 'last_error'] as $error): ?>
+        <?php if (!empty($state[$error])): ?><p class="message message-error"><?= $escaper->escapeHtml($state[$error]) ?></p><?php endif; ?>
+    <?php endforeach; ?>
+    <form action="<?= $escaper->escapeUrl($block->getUrl('*/*/run')) ?>" method="post">
+        <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+        <input type="hidden" name="website" value="<?= (int)$block->websiteId() ?>"/>
+        <div class="ec-actions">
+            <button class="action-secondary" name="operation" value="prepare"><?= $escaper->escapeHtml(__('Check list fields')) ?></button>
+            <button class="action-primary" name="operation" value="start"><?= $escaper->escapeHtml(__('Start or resume initial import')) ?></button>
+            <a href="<?= $escaper->escapeUrl($block->panelUrl('import')) ?>"><?= $escaper->escapeHtml(__('Refresh status')) ?></a>
+        </div>
+    </form>
+<?php endif; ?>

@@ -32,16 +32,23 @@ class Run extends Action implements HttpPostActionInterface
     public function execute()
     {
         $website = (int)$this->getRequest()->getParam('website');
+        $action = $this->getRequest()->getParam('operation');
+        $panel = match ($action) {
+            'create', 'select' => 'list',
+            'prepare', 'start' => 'import',
+            default => 'connection',
+        };
         try {
             if ($website < 1 || !$this->stores->getWebsite($website)->getId()) {
                 throw new LocalizedException(__('Select a website.'));
             }
-            $action = $this->getRequest()->getParam('operation');
             switch ($action) {
                 case 'lists':
+                    $this->session->unsetData('emailchef_lists_' . $website);
                     $confirm = $this->api->requiresConfirmation($website);
-                    $this->messageManager->addSuccessMessage($confirm ? __('Connected. Double opt-in required.') : __('Connected. Single opt-in available.'));
                     $lists = $this->api->lists($website);
+                    $panel = 'list';
+                    $this->messageManager->addSuccessMessage($confirm ? __('Connected. Double opt-in required.') : __('Connected. Single opt-in available.'));
                     if (!$lists) {
                         $this->messageManager->addNoticeMessage(__('This account has no mailing lists.'));
                     }
@@ -54,6 +61,7 @@ class Run extends Action implements HttpPostActionInterface
                     }
                     $this->writer->save('emailchef/general/list_id', $id, 'websites', $website);
                     $this->cache->cleanType('config');
+                    $panel = 'import';
                     $this->messageManager->addSuccessMessage(__('Selected mailing list %1 for this website.', $id));
                     break;
                 case 'create':
@@ -78,6 +86,6 @@ class Run extends Action implements HttpPostActionInterface
         } catch (LocalizedException $e) {
             $this->messageManager->addErrorMessage($e->getMessage());
         }
-        return $this->resultRedirectFactory->create()->setPath('*/*/index', ['website' => $website]);
+        return $this->resultRedirectFactory->create()->setPath('*/*/index', ['website' => $website, 'panel' => $panel]);
     }
 }

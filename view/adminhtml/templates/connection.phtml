@@ -1,0 +1,22 @@
+<?php
+/** @var \Dueclic\Emailchef\Block\Adminhtml\Dashboard $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$hasKeys = $block->hasCredentials();
+?>
+<h2 id="ec-panel-title"><?= $escaper->escapeHtml(__('Connect your Emailchef account')) ?></h2>
+<p class="ec-intro"><?= $escaper->escapeHtml(__('Use a Consumer Key and Consumer Secret to connect this website to Emailchef.')) ?></p>
+<div class="ec-inset">
+    <strong><?= $escaper->escapeHtml(__('API credentials')) ?></strong>
+    <p><?= $escaper->escapeHtml($hasKeys ? __('Keys are saved for this website. Test the connection to load your mailing lists.') : __('Generate a key pair in Emailchef, then save both keys in the Magento configuration.')) ?></p>
+    <a href="https://app.emailchef.com/build/#/settings/apikeys" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Get API keys')) ?> &#8599;</a>
+</div>
+<div class="ec-actions">
+    <?php if ($hasKeys): ?>
+        <form action="<?= $escaper->escapeUrl($block->getUrl('*/*/run')) ?>" method="post">
+            <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+            <input type="hidden" name="website" value="<?= (int)$block->websiteId() ?>"/>
+            <button type="submit" class="action-primary" name="operation" value="lists"><?= $escaper->escapeHtml(__('Test connection and show mailing lists')) ?></button>
+        </form>
+    <?php endif; ?>
+    <a class="<?= $hasKeys ? '' : 'ec-button' ?>" href="<?= $escaper->escapeUrl($block->settingsUrl()) ?>"><?= $escaper->escapeHtml($hasKeys ? __('Edit credentials') : __('Configure credentials')) ?></a>
+</div>

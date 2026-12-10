@@ -1,6 +1,12 @@
 <?xml version="1.0"?>
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head><css src="Dueclic_Emailchef::css/setup.css"/></head>
     <body><referenceContainer name="content">
-        <block class="Dueclic\Emailchef\Block\Adminhtml\Dashboard" name="emailchef.dashboard" template="Dueclic_Emailchef::dashboard.phtml"/>
+        <block class="Dueclic\Emailchef\Block\Adminhtml\Dashboard" name="emailchef.dashboard" template="Dueclic_Emailchef::dashboard.phtml">
+            <block class="Dueclic\Emailchef\Block\Adminhtml\Dashboard" name="emailchef.setup.connection" as="connection" template="Dueclic_Emailchef::connection.phtml"/>
+            <block class="Dueclic\Emailchef\Block\Adminhtml\Dashboard" name="emailchef.setup.list" as="list" template="Dueclic_Emailchef::list.phtml"/>
+            <block class="Dueclic\Emailchef\Block\Adminhtml\Dashboard" name="emailchef.setup.import" as="import" template="Dueclic_Emailchef::import.phtml"/>
+            <block class="Dueclic\Emailchef\Block\Adminhtml\Dashboard" name="emailchef.setup.history" as="history" template="Dueclic_Emailchef::history.phtml"/>
+        </block>
     </referenceContainer></body>
 </page>

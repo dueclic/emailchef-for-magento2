@@ -2,85 +2,50 @@
 /** @var \Dueclic\Emailchef\Block\Adminhtml\Dashboard $block */
 /** @var \Magento\Framework\Escaper $escaper */
 $website = $block->websiteId();
-$state = $block->syncState();
-$history = $block->history();
-$page = $block->pageNumber();
-$stats = $block->stats();
-$filter = $block->resultFilter();
+$sites = $block->websites();
+$panel = $block->panel();
+$steps = ['connection' => __('Connection'), 'list' => __('Mailing list'), 'import' => __('Initial import')];
+$selectedList = $block->selectedListId();
 ?>
-<nav aria-label="<?= $escaper->escapeHtmlAttr(__('Website')) ?>">
-    <?php foreach ($block->websites() as $site): ?>
-        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['website' => $site->getId()])) ?>">
-            <?= $escaper->escapeHtml($site->getName()) ?>
-        </a>
-    <?php endforeach; ?>
-</nav>
-<h2><?= $escaper->escapeHtml($block->websites()[$website]->getName()) ?></h2>
-<p><a href="<?= $escaper->escapeUrl($block->getUrl('adminhtml/system_config/edit', ['section' => 'emailchef', 'website' => $block->websites()[$website]->getCode()])) ?>">
-    <?= $escaper->escapeHtml(__('Configure Emailchef')) ?>
-</a></p>
-<form action="<?= $escaper->escapeUrl($block->getUrl('*/*/run')) ?>" method="post">
-    <?= $block->getBlockHtml('formkey') ?>
-    <input type="hidden" name="website" value="<?= (int)$website ?>"/>
-    <p><button name="operation" value="lists"><?= $escaper->escapeHtml(__('Test connection and show mailing lists')) ?></button></p>
-    <?php if ($block->lists()): ?>
-        <p><label><?= $escaper->escapeHtml(__('Mailing list')) ?>
-            <select name="list_id" class="admin__control-select">
-                <?php foreach ($block->lists() as $id => $name): ?>
-                    <option value="<?= (int)$id ?>" <?= (int)$id === $block->listId() ? 'selected' : '' ?>><?= $escaper->escapeHtml($name) ?></option>
-                <?php endforeach; ?>
-            </select></label>
-            <button type="submit" name="operation" value="select"><?= $escaper->escapeHtml(__('Use this list')) ?></button></p>
-    <?php endif; ?>
-    <p><label><?= $escaper->escapeHtml(__('New list name')) ?> <input name="list_name" maxlength="100" class="admin__control-text"/></label>
-        <button name="operation" value="create"><?= $escaper->escapeHtml(__('Create list')) ?></button></p>
-    <?php if ($block->listId()): ?>
-        <h3><?= $escaper->escapeHtml(__('Mailing list %1', $block->listId())) ?></h3>
-        <p><button name="operation" value="prepare"><?= $escaper->escapeHtml(__('Check list fields')) ?></button>
-            <button name="operation" value="start"><?= $escaper->escapeHtml(__('Start or resume initial import')) ?></button></p>
-        <p><?= $escaper->escapeHtml(__('Import status: %1. Accepted records: %2.', $state['status'] ?? 'idle', (int)($state['accepted'] ?? 0))) ?></p>
-        <?php if (!empty($state['setup_error'])): ?><p><?= $escaper->escapeHtml($state['setup_error']) ?></p><?php endif; ?>
-        <?php if (!empty($state['last_error'])): ?><p><?= $escaper->escapeHtml($state['last_error']) ?></p><?php endif; ?>
-    <?php endif; ?>
-</form>
-<h2><?= $escaper->escapeHtml(__('Abandoned cart history')) ?></h2>
-<p><?= $escaper->escapeHtml(__('Waiting: %1. Accepted in 7 days: %2. Errors in 7 days: %3.', $stats['pending'], $stats['accepted'], $stats['failed'])) ?></p>
-<nav aria-label="<?= $escaper->escapeHtmlAttr(__('Filter cart history')) ?>">
-    <?php foreach (['' => 'All', 'accepted' => 'Accepted', 'failed' => 'Failed', 'cleared' => 'Cleared'] as $value => $label): ?>
-        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['website' => $website, 'result' => $value])) ?>"><?= $escaper->escapeHtml(__($label)) ?></a>
-    <?php endforeach; ?>
-</nav>
-<?php if (!$history): ?>
-    <p><?= $escaper->escapeHtml(__('No cart deliveries on this page.')) ?></p>
-<?php else: ?>
-    <table class="data-grid">
-        <thead><tr>
-            <?php foreach (['UTC', 'List', 'Quote', 'Email', 'Product', 'Result', 'Details'] as $label): ?>
-                <th class="data-grid-th"><?= $escaper->escapeHtml(__($label)) ?></th>
+<div class="ec-setup ec-workspace">
+    <aside class="ec-account" aria-label="<?= $escaper->escapeHtmlAttr(__('Emailchef account')) ?>">
+        <img class="ec-brand" src="<?= $escaper->escapeUrl($block->getViewFileUrl('Dueclic_Emailchef::images/emailchef.svg')) ?>" alt="Emailchef" width="136" height="53"/>
+        <dl class="ec-account-details">
+            <dt><?= $escaper->escapeHtml(__('Website')) ?></dt>
+            <dd>
+                <?php if (count($sites) > 1): ?>
+                    <details>
+                        <summary><?= $escaper->escapeHtml($sites[$website]->getName()) ?></summary>
+                        <?php foreach ($sites as $site): ?>
+                            <?php if ((int)$site->getId() !== $website): ?>
+                                <a class="ec-site-link" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['website' => $site->getId()])) ?>"><?= $escaper->escapeHtml($site->getName()) ?></a>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </details>
+                <?php else: ?>
+                    <?= $escaper->escapeHtml($sites[$website]->getName()) ?>
+                <?php endif; ?>
+            </dd>
+            <dt><?= $escaper->escapeHtml(__('API credentials')) ?></dt>
+            <dd><?= $escaper->escapeHtml($block->hasCredentials() ? __('Saved') : __('Not configured')) ?></dd>
+            <dt><?= $escaper->escapeHtml(__('Mailing list')) ?></dt>
+            <dd class="ec-list-name"><?= $escaper->escapeHtml($selectedList ? ($block->lists()[$selectedList] ?? __('Mailing list %1', $selectedList)) : __('No list selected')) ?></dd>
+            <dt><?= $escaper->escapeHtml(__('Synchronization')) ?></dt>
+            <dd><span class="ec-status" data-state="<?= $block->listId() ? 'enabled' : 'idle' ?>"><?= $escaper->escapeHtml($block->listId() ? __('Enabled') : __('Inactive')) ?></span></dd>
+        </dl>
+        <a class="ec-side-link" href="<?= $escaper->escapeUrl($block->settingsUrl()) ?>"><?= $escaper->escapeHtml(__('Website settings')) ?> &#8594;</a>
+        <a class="ec-side-link" href="<?= $escaper->escapeUrl($block->panelUrl('history')) ?>" <?= $panel === 'history' ? 'aria-current="page"' : '' ?>><?= $escaper->escapeHtml(__('Abandoned cart history')) ?> &#8594;</a>
+    </aside>
+    <div class="ec-main">
+        <nav class="ec-steps" aria-label="<?= $escaper->escapeHtmlAttr(__('Setup steps')) ?>">
+            <?php $number = 0; foreach ($steps as $key => $label): ?>
+                <a href="<?= $escaper->escapeUrl($block->panelUrl($key)) ?>" <?= $panel === $key ? 'aria-current="step"' : '' ?>>
+                    <span class="ec-step-number"><?= ++$number ?></span><?= $escaper->escapeHtml($label) ?>
+                </a>
             <?php endforeach; ?>
-        </tr></thead>
-        <tbody>
-        <?php foreach (array_slice($history, 0, 20) as $row): ?>
-            <tr>
-                <?php foreach (['created_at', 'list_id', 'quote_id', 'email', 'product', 'result', 'message'] as $column): ?>
-                    <td><?= $escaper->escapeHtml((string)$row[$column]) ?>
-                        <?php if ($column === 'message' && !empty($row['payload']) && $row['payload'] !== '[]'): ?>
-                            <details><summary><?= $escaper->escapeHtml(__('Cart fields')) ?></summary>
-                                <dl><?php foreach (json_decode($row['payload'], true) as $field => $value): ?>
-                                    <dt><?= $escaper->escapeHtml($field) ?></dt><dd><?= $escaper->escapeHtml(is_bool($value) ? ($value ? 'true' : 'false') : (string)$value) ?></dd>
-                                <?php endforeach; ?></dl>
-                            </details>
-                        <?php endif; ?>
-                    </td>
-                <?php endforeach; ?>
-            </tr>
-        <?php endforeach; ?>
-        </tbody>
-    </table>
-<?php endif; ?>
-<?php if ($page > 1): ?>
-    <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['website' => $website, 'page' => $page - 1, 'result' => $filter])) ?>"><?= $escaper->escapeHtml(__('Previous')) ?></a>
-<?php endif; ?>
-<?php if (count($history) > 20): ?>
-    <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['website' => $website, 'page' => $page + 1, 'result' => $filter])) ?>"><?= $escaper->escapeHtml(__('Next')) ?></a>
-<?php endif; ?>
+        </nav>
+        <section class="ec-card" aria-labelledby="ec-panel-title">
+            <?= /* @noEscape */ $block->getChildHtml($panel) ?>
+        </section>
+    </div>
+</div>

@@ -38,6 +38,43 @@ class Dashboard extends Template
         return $this->settings->listId($this->websiteId());
     }
 
+    public function hasCredentials(): bool
+    {
+        $website = $this->websiteId();
+        return $this->settings->value($website, 'consumer_key') !== ''
+            && $this->settings->value($website, 'consumer_secret') !== '';
+    }
+
+    public function selectedListId(): int
+    {
+        return (int)$this->settings->value($this->websiteId(), 'list_id');
+    }
+
+    public function panel(): string
+    {
+        $panel = $this->getRequest()->getParam('panel');
+        if (in_array($panel, ['connection', 'list', 'import', 'history'], true)) {
+            return $panel;
+        }
+        if ($this->getRequest()->getParam('result') !== null || $this->getRequest()->getParam('page') !== null) {
+            return 'history';
+        }
+        if (!$this->hasCredentials()) {
+            return 'connection';
+        }
+        return $this->selectedListId() ? 'import' : 'list';
+    }
+
+    public function panelUrl(string $panel, array $params = []): string
+    {
+        return $this->getUrl('*/*/index', ['website' => $this->websiteId(), 'panel' => $panel] + $params);
+    }
+
+    public function settingsUrl(): string
+    {
+        return $this->getUrl('adminhtml/system_config/edit', ['section' => 'emailchef', 'website' => $this->websiteId()]);
+    }
+
     public function syncState(): array
     {
         return $this->sync->state($this->websiteId(), $this->listId());
@@ -56,7 +93,7 @@ class Dashboard extends Template
 
     public function stats(): array
     {
-        return $this->queue->stats($this->websiteId(), $this->listId());
+        return $this->queue->stats($this->websiteId(), $this->selectedListId());
     }
 
     public function history(): array

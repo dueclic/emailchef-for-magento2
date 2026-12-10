@@ -4,6 +4,7 @@
         <section id="emailchef" translate="label" sortOrder="650" showInDefault="1" showInWebsite="1" showInStore="0">
             <label>Emailchef</label>
             <tab>customer</tab>
+            <frontend_model>Dueclic\Emailchef\Block\Adminhtml\ConfigForm</frontend_model>
             <resource>Dueclic_Emailchef::manage</resource>
             <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="0">
                 <label>Emailchef</label>

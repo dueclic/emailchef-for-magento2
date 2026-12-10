@@ -1,0 +1,40 @@
+<?php
+/** @var \Dueclic\Emailchef\Block\Adminhtml\Dashboard $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$lists = $block->lists();
+$runUrl = $block->getUrl('*/*/run');
+?>
+<h2 id="ec-panel-title"><?= $escaper->escapeHtml(__('Choose a mailing list')) ?></h2>
+<p class="ec-intro"><?= $escaper->escapeHtml(__('Select the Emailchef list that will receive customers, newsletter subscriptions and cart updates from this website.')) ?></p>
+<?php if (!$block->hasCredentials()): ?>
+    <a class="ec-button" href="<?= $escaper->escapeUrl($block->panelUrl('connection')) ?>"><?= $escaper->escapeHtml(__('Set up connection')) ?></a>
+<?php else: ?>
+    <form action="<?= $escaper->escapeUrl($runUrl) ?>" method="post">
+        <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+        <input type="hidden" name="website" value="<?= (int)$block->websiteId() ?>"/>
+        <?php if ($lists): ?>
+            <label class="ec-label" for="ec-list"><?= $escaper->escapeHtml(__('Mailing list')) ?></label>
+            <select id="ec-list" name="list_id" class="admin__control-select">
+                <?php foreach ($lists as $id => $name): ?>
+                    <option value="<?= (int)$id ?>" <?= (int)$id === $block->selectedListId() ? 'selected' : '' ?>><?= $escaper->escapeHtml($name) ?></option>
+                <?php endforeach; ?>
+            </select>
+        <?php endif; ?>
+        <div class="ec-actions">
+            <?php if ($lists): ?>
+                <button class="action-primary" name="operation" value="select"><?= $escaper->escapeHtml(__('Use this list')) ?></button>
+            <?php endif; ?>
+            <button class="<?= $lists ? 'action-secondary' : 'action-primary' ?>" name="operation" value="lists"><?= $escaper->escapeHtml(__('Load mailing lists')) ?></button>
+        </div>
+    </form>
+    <details class="ec-disclosure">
+        <summary><?= $escaper->escapeHtml(__('Create a mailing list')) ?></summary>
+        <form action="<?= $escaper->escapeUrl($runUrl) ?>" method="post">
+            <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+            <input type="hidden" name="website" value="<?= (int)$block->websiteId() ?>"/>
+            <label class="ec-label" for="ec-new-list"><?= $escaper->escapeHtml(__('New list name')) ?></label>
+            <input class="admin__control-text" id="ec-new-list" name="list_name" maxlength="100" required/>
+            <div class="ec-actions"><button class="action-secondary" name="operation" value="create"><?= $escaper->escapeHtml(__('Create list')) ?></button></div>
+        </form>
+    </details>
+<?php endif; ?>

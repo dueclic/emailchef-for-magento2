@@ -19,6 +19,7 @@ jobs:
         run: |
           set -euo pipefail
           scripts/package.sh
+          cp docs/installation-guide.pdf dist/installation-guide.pdf
           unzip -q dist/plugin-magento2-emailchef.zip -d "$RUNNER_TEMP/package"
           test -f "$RUNNER_TEMP/package/app/code/Dueclic/Emailchef/registration.php"
           find "$RUNNER_TEMP/package" -type f \( -name '*.php' -o -name '*.phtml' \) -print0 | xargs -0 -n1 php -l >/dev/null
